@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farmacia Innova — Salud y Bienestar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-primary: #0f766e;
+      --brand-dark: #115e59;
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+      background-color: #ffffff;
+    }
+    .navbar-brand {
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--brand-dark) !important;
+    }
+    .hero-section {
+      background: linear-gradient(135deg, #f0fdfa 0%, #e6fffa 55%, #f8fafc 100%);
+      padding: 4.5rem 0;
+    }
+    .hero-badge {
+      background-color: #ccfbf1;
+      color: var(--brand-dark);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+    .hero-title {
+      font-size: clamp(2.2rem, 4.5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.12;
+      color: #0f172a;
+    }
+    .hero-img-wrap {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(15, 118, 110, 0.16);
+    }
+    .hero-img-wrap img {
+      width: 100%;
+      height: 410px;
+      object-fit: cover;
+      display: block;
+    }
+    .floating-tag {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      background: #ffffff;
+      color: var(--brand-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+    .btn-brand {
+      background-color: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: #fff;
+      font-weight: 600;
+      padding: 0.7rem 1.4rem;
+      border-radius: 10px;
+    }
+    .btn-brand:hover {
+      background-color: var(--brand-dark);
+      border-color: var(--brand-dark);
+      color: #fff;
+    }
+    .category-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      height: 100%;
+      background: #fff;
+    }
+    .category-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    .category-card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+    }
+    .footer-box {
+      background-color: #0f172a;
+      color: #cbd5e1;
+      padding: 2.5rem 0;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+    <div class="container">
+      <a class="navbar-brand fs-4" href="#">Farmacia Innova</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menuNav">
+        <ul class="navbar-nav ms-auto gap-lg-3">
+          <li class="nav-item"><a class="nav-link fw-medium" href="#inicio">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link fw-medium" href="#categorias">Categorías</a></li>
+          <li class="nav-item"><a class="nav-link fw-medium" href="#catalogo">Medicamentos</a></li>
+          <li class="nav-item"><a class="nav-link fw-medium" href="#contacto">Atención</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <header id="inicio" class="hero-section">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <span class="hero-badge">ATENCIÓN FARMACÉUTICA CONFIABLE</span>
+          <h1 class="hero-title mb-3">Cuidamos tu salud, cada día con precisión.</h1>
+          <p class="lead text-secondary mb-4">
+            En <strong>Farmacia Innova</strong> reunimos medicamentos esenciales, orientación profesional
+            y gestión rápida de inventario para brindarte un servicio seguro y cercano.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="#catalogo" class="btn btn-brand">Ver medicamentos</a>
+            <a href="#categorias" class="btn btn-outline-secondary px-4 py-2 rounded-3">Explorar áreas</a>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="hero-img-wrap">
+            <img
+              src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=1200&q=80"
+              alt="Medicamentos y cápsulas en Farmacia Innova"
+            />
+            <span class="floating-tag">100% Calidad garantizada</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="categorias" class="py-5">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="hero-badge">UN TOQUE DE CUIDADO</span>
+        <h2 class="fw-bold display-6">Soluciones para cada necesidad</h2>
+        <p class="text-secondary mx-auto" style="max-width: 600px;">
+          Organizamos nuestros productos y servicios para que encuentres lo que necesitas sin demoras.
+        </p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="category-card">
+            <img
+              src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=900&q=80"
+              alt="Asesoría médica y farmacéutica"
+            />
+            <div class="p-4">
+              <h5 class="fw-bold">Orientación y receta</h5>
+              <p class="text-secondary small mb-0">
+                Verificación clara de presentaciones, dosis y disponibilidad inmediata.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="category-card">
+            <img
+              src="https://images.unsplash.com/photo-1631549916768-4119b2e5f926?auto=format&fit=crop&w=900&q=80"
+              alt="Medicamentos en blíster y frascos"
+            />
+            <div class="p-4">
+              <h5 class="fw-bold">Farmacia general</h5>
+              <p class="text-secondary small mb-0">
+                Analgésicos, antibióticos bajo receta, vitaminas y cuidado diario.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="category-card">
+            <img
+              src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=900&q=80"
+              alt="Control de inventario y dispensación"
+            />
+            <div class="p-4">
+              <h5 class="fw-bold">Control de stock</h5>
+              <p class="text-secondary small mb-0">
+                Registro actualizado de entradas, salidas y existencias por lote.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="catalogo" class="py-5 bg-light border-top border-bottom">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+          <h2 class="fw-bold mb-1">Catálogo de referencia</h2>
+          <p class="text-secondary mb-0">Filtra rápidamente por nombre o categoría.</p>
+        </div>
+        <input
+          id="buscador"
+          type="text"
+          class="form-control"
+          style="max-width: 320px;"
+          placeholder="Buscar medicamento..."
+        />
+      </div>
+      <div id="listaMedicamentos" class="row g-3"></div>
+    </div>
+  </section>
+
+  <footer id="contacto" class="footer-box">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+      <div>
+        <div class="fw-bold text-white fs-5">Farmacia Innova</div>
+        <div class="small">Sistema y portal web de demostración</div>
+      </div>
+      <div class="small text-secondary">
+        © 2026 Farmacia Innova — Todos los derechos reservados.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const items = [
+      { nombre: "Paracetamol 500 mg", tipo: "Analgésico / Antipirético", stock: "Disponible" },
+      { nombre: "Ibuprofeno 400 mg", tipo: "Antiinflamatorio", stock: "Disponible" },
+      { nombre: "Amoxicilina 500 mg", tipo: "Antibiótico (Receta)", stock: "Disponible" },
+      { nombre: "Loratadina 10 mg", tipo: "Antihistamínico", stock: "Disponible" },
+      { nombre: "Omeprazol 20 mg", tipo: "Protector gástrico", stock: "Disponible" },
+      { nombre: "Vitamina C 1000 mg", tipo: "Suplemento", stock: "Disponible" }
+    ];
+
+    const contenedor = document.getElementById("listaMedicamentos");
+    const inputBuscar = document.getElementById("buscador");
+
+    function renderizar(filtro = "") {
+      const q = filtro.trim().toLowerCase();
+      const filtrados = items.filter(
+        (m) => m.nombre.toLowerCase().includes(q) || m.tipo.toLowerCase().includes(q)
+      );
+      contenedor.innerHTML = filtrados
+        .map(
+          (m) => `
+          <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm h-100 rounded-4">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                  <h6 class="fw-bold mb-1">${m.nombre}</h6>
+                  <span class="badge text-bg-success rounded-pill">${m.stock}</span>
+                </div>
+                <div class="text-secondary small">${m.tipo}</div>
+              </div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    inputBuscar.addEventListener("input", (e) => renderizar(e.target.value));
+    renderizar();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
