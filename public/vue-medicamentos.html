@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>farmacia innova — medicamentos (vue 3 + bootstrap 5)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+</head>
+<body class="bg-light">
+  <div id="app" class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div>
+        <h1 class="h3 mb-0">farmacia innova — catálogo de medicamentos</h1>
+        <small class="text-muted">vue 3 + bootstrap 5 conectado a api rest (mariadb: innova)</small>
+      </div>
+      <button type="button" class="btn btn-outline-primary btn-sm" @click="cargarMedicamentos" :disabled="cargando">
+        {{ cargando ? 'cargando...' : 'refrescar' }}
+      </button>
+    </div>
+
+    <div v-if="mensaje" class="alert alert-success alert-dismissible fade show" role="alert">
+      {{ mensaje }}
+      <button type="button" class="btn-close" @click="mensaje = ''"></button>
+    </div>
+
+    <div v-if="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+      {{ error }}
+      <button type="button" class="btn-close" @click="error = ''"></button>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">
+        {{ editandoId ? 'editar medicamento #' + editandoId : 'registrar nuevo medicamento' }}
+      </div>
+      <div class="card-body">
+        <form @submit.prevent="guardarMedicamento" class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">nombre (máx. 30)</label>
+            <input v-model.trim="form.nombre" type="text" maxlength="30" class="form-control" placeholder="ej. paracetamol 500mg" required />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">precio venta</label>
+            <input v-model.number="form.precio" type="number" step="0.01" min="0" class="form-control" required />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">stock actual</label>
+            <input v-model.number="form.stock" type="number" step="1" min="0" class="form-control" required />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">stock mín.</label>
+            <input v-model.number="form.stock_min" type="number" step="1" min="0" class="form-control" required />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">stock máx.</label>
+            <input v-model.number="form.stock_max" type="number" step="1" min="0" class="form-control" required />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">unidad de medida</label>
+            <input v-model.trim="form.u_medida" type="text" maxlength="30" class="form-control" placeholder="ej. caja, blíster, frasco" required />
+          </div>
+          <div class="col-md-9 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-primary" :disabled="guardando">
+              {{ guardando ? 'guardando...' : (editandoId ? 'actualizar' : 'agregar') }}
+            </button>
+            <button v-if="editandoId" type="button" class="btn btn-secondary" @click="cancelarEdicion">
+              cancelar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">
+        listado ({{ medicamentos.length }})
+      </div>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>cod</th>
+              <th>nombre</th>
+              <th>precio</th>
+              <th>stock</th>
+              <th>mín / máx</th>
+              <th>u. medida</th>
+              <th class="text-end">acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="!medicamentos.length && !cargando">
+              <td colspan="7" class="text-center text-muted py-4">no hay medicamentos registrados.</td>
+            </tr>
+            <tr v-for="m in medicamentos" :key="m.id">
+              <td>{{ m.id }}</td>
+              <td class="fw-semibold">{{ m.nombre }}</td>
+              <td>${{ Number(m.precio).toFixed(2) }}</td>
+              <td>
+                <span class="badge" :class="Number(m.stock) <= Number(m.stock_min) ? 'bg-danger' : 'bg-success'">
+                  {{ m.stock }}
+                </span>
+              </td>
+              <td>{{ m.stock_min }} / {{ m.stock_max }}</td>
+              <td>{{ m.u_medida }}</td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <button type="button" class="btn btn-outline-warning" @click="iniciarEdicion(m)">editar</button>
+                  <button type="button" class="btn btn-outline-danger" @click="eliminarMedicamento(m.id)">eliminar</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref, reactive, onMounted } = Vue;
+    const api_url = 'http://localhost:3000/api/medicamentos';
+
+    createApp({
+      setup() {
+        const medicamentos = ref([]);
+        const cargando = ref(false);
+        const guardando = ref(false);
+        const editandoId = ref(null);
+        const mensaje = ref('');
+        const error = ref('');
+
+        const form = reactive({
+          nombre: '',
+          precio: 1.5,
+          stock: 10,
+          stock_min: 2,
+          stock_max: 50,
+          u_medida: 'caja'
+        });
+
+        function limpiarAlertas() {
+          mensaje.value = '';
+          error.value = '';
+        }
+
+        function resetForm() {
+          editandoId.value = null;
+          form.nombre = '';
+          form.precio = 1.5;
+          form.stock = 10;
+          form.stock_min = 2;
+          form.stock_max = 50;
+          form.u_medida = 'caja';
+        }
+
+        async function cargarMedicamentos() {
+          cargando.value = true;
+          error.value = '';
+          try {
+            const res = await fetch(api_url);
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || ('http ' + res.status));
+            medicamentos.value = data;
+          } catch (err) {
+            error.value = 'error al cargar medicamentos: ' + err.message;
+          } finally {
+            cargando.value = false;
+          }
+        }
+
+        function iniciarEdicion(m) {
+          limpiarAlertas();
+          editandoId.value = m.id;
+          form.nombre = m.nombre;
+          form.precio = Number(m.precio);
+          form.stock = Number(m.stock);
+          form.stock_min = Number(m.stock_min);
+          form.stock_max = Number(m.stock_max);
+          form.u_medida = m.u_medida;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cancelarEdicion() {
+          resetForm();
+          limpiarAlertas();
+        }
+
+        async function guardarMedicamento() {
+          limpiarAlertas();
+          if (!form.nombre.trim() || !form.u_medida.trim()) {
+            error.value = 'nombre y unidad de medida son obligatorios.';
+            return;
+          }
+          if (form.nombre.trim().length > 30 || form.u_medida.trim().length > 30) {
+            error.value = 'nombre o unidad superan los 30 caracteres.';
+            return;
+          }
+          if (Number(form.stock_min) > Number(form.stock_max)) {
+            error.value = 'el stock mínimo no puede superar al máximo.';
+            return;
+          }
+
+          guardando.value = true;
+          try {
+            const url = editandoId.value ? `${api_url}/${editandoId.value}` : api_url;
+            const method = editandoId.value ? 'PUT' : 'POST';
+            const payload = {
+              nombre: form.nombre.trim(),
+              precio: Number(form.precio),
+              stock: Number(form.stock),
+              stock_min: Number(form.stock_min),
+              stock_max: Number(form.stock_max),
+              u_medida: form.u_medida.trim()
+            };
+
+            const res = await fetch(url, {
+              method,
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || ('http ' + res.status));
+
+            mensaje.value = data.mensaje || (editandoId.value ? 'actualizado correctamente' : 'registrado correctamente');
+            resetForm();
+            await cargarMedicamentos();
+          } catch (err) {
+            error.value = 'error al guardar: ' + err.message;
+          } finally {
+            guardando.value = false;
+          }
+        }
+
+        async function eliminarMedicamento(id) {
+          limpiarAlertas();
+          try {
+            const res = await fetch(`${api_url}/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || ('http ' + res.status));
+            if (editandoId.value === id) resetForm();
+            mensaje.value = data.mensaje || 'eliminado correctamente';
+            await cargarMedicamentos();
+          } catch (err) {
+            error.value = 'error al eliminar: ' + err.message;
+          }
+        }
+
+        onMounted(cargarMedicamentos);
+
+        return {
+          medicamentos,
+          cargando,
+          guardando,
+          editandoId,
+          mensaje,
+          error,
+          form,
+          cargarMedicamentos,
+          iniciarEdicion,
+          cancelarEdicion,
+          guardarMedicamento,
+          eliminarMedicamento
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
